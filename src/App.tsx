@@ -1,9 +1,11 @@
 import { EmptyState } from './components/EmptyState'
 import { ErrorModal } from './components/ErrorModal'
 import { Loader } from './components/Loader'
+import { PokemonDetailsModal } from './components/PokemonDetailsModal'
 import { PokemonGrid } from './components/PokemonGrid'
 import { SearchBar } from './components/SearchBar'
 import { ThemeToggle } from './components/ThemeToggle'
+import { usePokemonDetails } from './hooks/usePokemonDetails'
 import { usePokemonList } from './hooks/usePokemonList'
 import { usePokemonSearch } from './hooks/usePokemonSearch'
 import { useTheme } from './hooks/useTheme'
@@ -11,6 +13,7 @@ import { useTheme } from './hooks/useTheme'
 function App() {
   const catalog = usePokemonList()
   const search = usePokemonSearch()
+  const details = usePokemonDetails()
   const { theme, toggleTheme } = useTheme()
   const isSearching = search.query !== ''
 
@@ -23,6 +26,7 @@ function App() {
         status={catalog.status}
         hasMore={catalog.hasMore}
         onLoadMore={catalog.loadMore}
+        onSelect={details.open}
       />
     )
 
@@ -35,6 +39,7 @@ function App() {
         status={search.status}
         hasMore={search.hasMore}
         onLoadMore={search.isReady ? search.loadMore : search.retry}
+        onSelect={details.open}
       />
     )
   }
@@ -56,8 +61,24 @@ function App() {
         {isSearching ? renderSearch() : renderCatalog()}
       </main>
 
-      {active.error && (
-        <ErrorModal message={active.error} onRetry={active.retry} onClose={active.dismissError} />
+      {details.selected && !details.error && (
+        <PokemonDetailsModal pokemon={details.selected} details={details.details} onClose={details.close} />
+      )}
+
+      {/* One modal at a time: a list error waits (it stays in state) until the details modal
+          closes, and a details error replaces the details modal. */}
+      {details.error ? (
+        <ErrorModal
+          title="Не вдалося завантажити покемона"
+          message={details.error}
+          onRetry={details.retry}
+          onClose={details.close}
+        />
+      ) : (
+        !details.selected &&
+        active.error && (
+          <ErrorModal message={active.error} onRetry={active.retry} onClose={active.dismissError} />
+        )
       )}
     </div>
   )

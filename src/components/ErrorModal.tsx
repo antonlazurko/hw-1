@@ -2,11 +2,17 @@ import { useEffect, useRef } from 'react'
 
 interface ErrorModalProps {
   message: string
+  title?: string
   onRetry: () => void
   onClose: () => void
 }
 
-export function ErrorModal({ message, onRetry, onClose }: ErrorModalProps) {
+export function ErrorModal({
+  message,
+  title = 'Не вдалося завантажити покемонів',
+  onRetry,
+  onClose,
+}: ErrorModalProps) {
   const retryRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -37,7 +43,7 @@ export function ErrorModal({ message, onRetry, onClose }: ErrorModalProps) {
           </div>
           <div>
             <h2 id="error-modal-title" className="text-lg font-semibold text-slate-900 dark:text-slate-100">
-              Не вдалося завантажити покемонів
+              {title}
             </h2>
             <p id="error-modal-message" className="mt-1 text-sm text-slate-600 dark:text-slate-300">
               {message}

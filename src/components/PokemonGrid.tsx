@@ -7,16 +7,17 @@ interface PokemonGridProps {
   status: 'loading' | 'idle' | 'error'
   hasMore: boolean
   onLoadMore: () => void
+  onSelect: (pokemon: Pokemon) => void
 }
 
-export function PokemonGrid({ pokemon, status, hasMore, onLoadMore }: PokemonGridProps) {
+export function PokemonGrid({ pokemon, status, hasMore, onLoadMore, onSelect }: PokemonGridProps) {
   return (
     <>
       {pokemon.length > 0 && (
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
           {pokemon.map((p) => (
             <li key={p.id}>
-              <PokemonCard pokemon={p} />
+              <PokemonCard pokemon={p} onSelect={onSelect} />
             </li>
           ))}
         </ul>
