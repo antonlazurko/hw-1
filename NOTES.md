@@ -610,3 +610,26 @@ base: command === 'build' ? '/hw-1/' : '/',
 - `read_network_requests`: JS/CSS/favicon з `/hw-1/assets/...` зі статусом 200, запити до `pokeapi.co` — 200, без 404;
 - `read_console_messages`: немає помилок 404/CORS; показати користувачу, що в консолі.
 - Результат записати в `NOTES.md` (`### Browser check` у розділі Deployment).
+
+### Code review
+
+`/code-review` змін деплою (`vite.config.ts`, `.github/workflows/deploy.yml`, документація, `NOTES.md`): зауважень немає.
+
+### Terminal check
+
+- `npm run lint`, `npm run test` (14 файлів, 105 тестів) і `npm run build`: без помилок.
+- У `dist/index.html` шляхи до favicon, JS і CSS починаються з `/hw-1/`.
+- `vite preview`: `http://localhost:4173/hw-1/`, favicon, JS і CSS віддають 200.
+- Перший `git push` з цього середовища не пройшов, бо немає облікових даних GitHub. Запушив користувач, Pages Source = GitHub Actions теж увімкнув користувач.
+- Workflow `Deploy to GitHub Pages` на комміті `dd7d419`: `completed / success`.
+
+### Browser check
+
+Відкрив https://antonlazurko.github.io/hw-1/ у Chrome.
+- Сторінка, `assets/index-*.js`, `assets/index-*.css` і `favicon.svg` віддають 200 з `/hw-1/`, жодного 404.
+- Каталог: 24 картки, усі картинки завантажились, `raw.githubusercontent.com` віддає 200.
+- «Завантажити ще»: запит `pokeapi.co/api/v2/pokemon?limit=24&offset=24` дав 200, у сітці 48 карток.
+- Модалка деталей: Pikachu і Raichu (`/pokemon/25`, `/pokemon/26`, обидва 200) показують типи, характеристики і звуки. Esc закриває модалку.
+- Пошук `mewtwo`: запит `?limit=100000` дав 200, знайдено 3 картки (Mewtwo, Mewtwo-mega-x, Mewtwo-mega-y).
+- Перемикач теми вмикає темну тему.
+- Консоль після перезавантаження сторінки з увімкненим відстеженням, завантаження другої сторінки й відкриття модалки: порожня, без помилок 404 чи CORS. Щоб переконатися, що відстеження працює, вивів тестове `console.log`, і воно з'явилося.
