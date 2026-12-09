@@ -28,18 +28,18 @@ export function ErrorModal({ message, onRetry, onClose }: ErrorModalProps) {
         aria-modal="true"
         aria-labelledby="error-modal-title"
         aria-describedby="error-modal-message"
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-800 dark:ring-1 dark:ring-slate-700"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start gap-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-xl font-bold text-red-600">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-xl font-bold text-red-600 dark:bg-red-900/50 dark:text-red-300">
             !
           </div>
           <div>
-            <h2 id="error-modal-title" className="text-lg font-semibold text-slate-900">
+            <h2 id="error-modal-title" className="text-lg font-semibold text-slate-900 dark:text-slate-100">
               Не вдалося завантажити покемонів
             </h2>
-            <p id="error-modal-message" className="mt-1 text-sm text-slate-600">
+            <p id="error-modal-message" className="mt-1 text-sm text-slate-600 dark:text-slate-300">
               {message}
             </p>
           </div>
@@ -48,7 +48,7 @@ export function ErrorModal({ message, onRetry, onClose }: ErrorModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg px-4 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50"
+            className="rounded-lg px-4 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50 dark:text-slate-200 dark:ring-slate-600 dark:hover:bg-slate-700"
           >
             Закрити
           </button>

@@ -3,12 +3,15 @@ import { ErrorModal } from './components/ErrorModal'
 import { Loader } from './components/Loader'
 import { PokemonGrid } from './components/PokemonGrid'
 import { SearchBar } from './components/SearchBar'
+import { ThemeToggle } from './components/ThemeToggle'
 import { usePokemonList } from './hooks/usePokemonList'
 import { usePokemonSearch } from './hooks/usePokemonSearch'
+import { useTheme } from './hooks/useTheme'
 
 function App() {
   const catalog = usePokemonList()
   const search = usePokemonSearch()
+  const { theme, toggleTheme } = useTheme()
   const isSearching = search.query !== ''
 
   const renderCatalog = () =>
@@ -39,10 +42,13 @@ function App() {
   const active = isSearching ? search : catalog
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900">
-      <header className="bg-red-500 py-6 text-center text-white shadow">
+    <div className="min-h-screen bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <header className="relative bg-red-500 py-6 text-center text-white shadow dark:bg-red-900">
+        <div className="absolute top-4 right-4">
+          <ThemeToggle theme={theme} onToggle={toggleTheme} />
+        </div>
         <h1 className="text-3xl font-bold tracking-tight">Pokédex</h1>
-        <p className="mt-1 text-sm text-red-100">Каталог покемонів з PokeAPI</p>
+        <p className="mt-1 text-sm text-red-100 dark:text-red-200">Каталог покемонів з PokeAPI</p>
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-8">
