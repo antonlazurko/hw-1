@@ -41,13 +41,12 @@ function idFromUrl(url: string): number {
   return Number(match[1])
 }
 
-export async function fetchPokemonPage(
-  offset: number,
-  limit: number,
-  signal?: AbortSignal,
-): Promise<PokemonPage> {
-  const url = `${getApiBase()}/pokemon?limit=${limit}&offset=${offset}`
+function toPokemon({ name, url }: NamedApiResource): Pokemon {
+  const id = idFromUrl(url)
+  return { id, name, imageUrl: `${ARTWORK_BASE}/${id}.png` }
+}
 
+async function requestList(url: string, signal?: AbortSignal): Promise<PokemonListResponse> {
   let response: Response
   try {
     response = await fetch(url, { signal })
@@ -62,13 +61,20 @@ export async function fetchPokemonPage(
     throw new Error(`PokeAPI повернув помилку ${response.status} ${response.statusText}`.trim())
   }
 
-  const data = (await response.json()) as PokemonListResponse
+  return (await response.json()) as PokemonListResponse
+}
 
-  return {
-    items: data.results.map(({ name, url }) => {
-      const id = idFromUrl(url)
-      return { id, name, imageUrl: `${ARTWORK_BASE}/${id}.png` }
-    }),
-    hasMore: data.next !== null,
-  }
+export async function fetchPokemonPage(
+  offset: number,
+  limit: number,
+  signal?: AbortSignal,
+): Promise<PokemonPage> {
+  const data = await requestList(`${getApiBase()}/pokemon?limit=${limit}&offset=${offset}`, signal)
+  return { items: data.results.map(toPokemon), hasMore: data.next !== null }
+}
+
+// The list endpoint has no name filter, so search loads every name once and filters on the client.
+export async function fetchAllPokemon(signal?: AbortSignal): Promise<Pokemon[]> {
+  const data = await requestList(`${getApiBase()}/pokemon?limit=100000`, signal)
+  return data.results.map(toPokemon)
 }
