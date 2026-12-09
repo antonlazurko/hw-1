@@ -3,7 +3,10 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  // GitHub Pages serves the site from https://antonlazurko.github.io/hw-1/.
+  // Dev server and Vitest (command === 'serve') stay on '/'.
+  base: command === 'build' ? '/hw-1/' : '/',
   plugins: [react(), tailwindcss()],
   test: {
     environment: 'jsdom',
@@ -17,4 +20,4 @@ export default defineConfig({
       thresholds: { lines: 85 },
     },
   },
-})
+}))

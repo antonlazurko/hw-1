@@ -1,5 +1,7 @@
 # React + TypeScript + Vite
 
+Live site: https://antonlazurko.github.io/hw-1/ (deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `master`).
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:

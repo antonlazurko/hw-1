@@ -11,7 +11,7 @@ Pokédex catalog page: a grid of Pokémon cards (name + official artwork) loaded
 - `npm run dev` — dev server (http://localhost:5173)
 - `npm run build` — `tsc -b` type-check, then Vite production build
 - `npm run lint` — oxlint (config in `.oxlintrc.json`; not ESLint)
-- `npm run preview` — serve the production build
+- `npm run preview` — serve the production build (at http://localhost:4173/hw-1/)
 - `npm run test` — run all unit tests once (Vitest)
 - `npm run test:watch` — Vitest in watch mode
 - `npm run test:coverage` — tests with v8 coverage; fails if line coverage of `src` (except `main.tsx`) drops below 85%
@@ -30,6 +30,10 @@ Data flows `src/api/pokeapi.ts` → `src/hooks/usePokemonList.ts` → `src/App.t
 - **Dev-only error testing**: in dev mode, the `?apiBase=<url>` query param overrides the API root (e.g. `?apiBase=http://localhost:1/api` to trigger the error modal); `?detailsApiBase=<url>` does the same only for the Pokémon details request. Gated by `import.meta.env.DEV`.
 - **Hook** (`usePokemonList`): pagination ("Load more", `PAGE_SIZE = 24`) is driven by an effect keyed on `offset` and `requestKey`. Retrying the same offset bumps `requestKey`; loading a new page sets `offset` from `nextOffsetRef`. The effect aborts in-flight requests on cleanup (StrictMode double-run safe). `status`/`error` are set to loading in the event handlers (`loadMore`, `retry`), not synchronously in the effect — oxlint's `react(set-state-in-effect)` rule flags the latter.
 - **UI states**: `Loader` (Tailwind-only spinner) is shown full-page on initial load and in place of the "Load more" button for later pages. `ErrorModal` is a custom modal (no `alert`/library dialog) with Retry and Close, Esc and backdrop-click to close. After closing, the page button switches to "Спробувати знову" and retries the failed page.
+
+## Deployment
+
+GitHub Pages: https://antonlazurko.github.io/hw-1/. `.github/workflows/deploy.yml` runs on every push to `master` (and manually via `workflow_dispatch`): `npm ci` → lint → test → build, then uploads `dist` with `actions/upload-pages-artifact` and publishes it with `actions/deploy-pages`. The repo's Settings → Pages → Source must be "GitHub Actions". `vite.config.ts` sets `base: '/hw-1/'` only for `vite build` (`command === 'build'`); the dev server and Vitest stay on `/`. Don't use root-absolute paths to local assets in `src` — use imports or `import.meta.env.BASE_URL`. No deploy script in `package.json`.
 
 ## Working notes
 

@@ -540,3 +540,73 @@ None
 - Після правки за рев'ю зняв `core.hooksPath` і запустив `npm install`: хук поставився знову, `core.hooksPath` = `.husky/_`.
 - Тимчасово прибрав `node_modules/husky` і запустив `npm run prepare`: код виходу 0. Повернув папку, і з husky `npm run prepare` теж завершується з кодом 0.
 - Застейджив `src/components/Loader.tsx` з тимчасовою правкою й запустив `npx lint-staged`: пішла команда `vitest related` лише для цього файлу, код виходу 0. `npm run lint` без помилок.
+
+## Deployment
+
+### Prompt
+
+```text
+Налаштуй автоматичний деплой проекту на GitHub Pages.
+Додай необхідний скрипт збірки та деплою у package.json (або налаштуй GitHub Actions workflow), а також переконайся, що у vite.config.js правильно вказано базовий шлях (base path) для коректного завантаження асетів з репозиторію.
+
+Готово, коли проект успішно збирається командою `npm run build`, створено конфігурацію деплою, а задеплоєний сайт відкривається за публічним посиланням, де всі стилі, скрипти та запити до API працюють без помилок 404 чи CORS.
+
+Перевір результат у браузері: перейди за посиланням задеплоєного сайту, перевір роботу каталогу та покажи, що побачив у консолі.
+
+Перед планом спитай мене про все, що незрозуміло.
+Після затвердження плану спершу створи в NOTES.md розділ «Deployment» з підрозділами Prompt, Plan changes і Plan.
+У Prompt встав цей промпт без змін.
+У Plan changes перелічи українською, що я просив змінити в плані, або напиши None.
+У Plan встав затверджений план без змін, тільки зроби його заголовки на три рівні нижчими.
+```
+
+### Plan changes
+
+None
+
+### Plan
+
+#### Deployment на GitHub Pages
+
+##### Context
+Проєкт (Vite 8 + React 19, репозиторій `antonlazurko/hw-1`, гілка `master`) ще не задеплоєний: `https://antonlazurko.github.io/hw-1/` віддає 404. Потрібен автоматичний деплой на GitHub Pages через GitHub Actions і правильний `base` у конфігу Vite, щоб асети вантажились з підшляху `/hw-1/`. Конфіг у проєкті — `vite.config.ts` (не `.js`).
+
+Рішення користувача: GitHub Actions; у CI lint + test + build перед деплоєм; я роблю commit і push у `master`; Pages Source = «GitHub Actions» користувач вмикає вручну.
+
+##### Кроки
+
+###### 1. NOTES.md
+Перед будь-якими змінами коду додати в кінець `NOTES.md` розділ `## Deployment` з підрозділами `### Prompt` (промпт без змін), `### Plan changes` (`None`), `### Plan` (цей план, заголовки на три рівні нижче). Існуючі розділи не чіпати.
+
+###### 2. `vite.config.ts` — base path
+Перейти на функціональну форму `defineConfig(({ command }) => ({ ... }))` і додати:
+```ts
+base: command === 'build' ? '/hw-1/' : '/',
+```
+- `npm run dev` і Vitest (`command === 'serve'`) лишаються на `/` — тести й локальна розробка не змінюються.
+- `npm run build` / `npm run preview` працюють з `/hw-1/`; Vite сам переписує `/favicon.svg` і `/src/main.tsx` в `index.html` на `/hw-1/...`.
+- Інших абсолютних шляхів до локальних асетів у `src` немає (перевірено); запити до PokeAPI і спрайтів йдуть на абсолютні зовнішні URL з CORS `*`.
+
+###### 3. `.github/workflows/deploy.yml`
+- Тригери: `push` у `master` і `workflow_dispatch`.
+- `permissions: contents: read, pages: write, id-token: write`; `concurrency: group: pages, cancel-in-progress: false`.
+- Job `build` (ubuntu-latest, `env: HUSKY=0`): `actions/checkout@v4` → `actions/setup-node@v4` (node 22, `cache: npm`) → `npm ci` → `npm run lint` → `npm run test` → `npm run build` → `actions/configure-pages@v5` → `actions/upload-pages-artifact@v3` (`path: dist`).
+- Job `deploy` (`needs: build`, `environment: github-pages` з `url: ${{ steps.deployment.outputs.page_url }}`): `actions/deploy-pages@v4`.
+
+###### 4. Документація
+- `package.json` скриптів деплою не додаємо (деплой лише через Actions).
+- `.claude/CLAUDE.md`: короткий розділ «Deployment» — workflow, base `/hw-1/` лише для build, `npm run preview` відкривається на `/hw-1/`, Pages Source = GitHub Actions.
+- `README.md`: посилання на сайт `https://antonlazurko.github.io/hw-1/`.
+
+###### 5. Локальна перевірка, commit, push
+- `npm run lint`, `npm run test`, `npm run build`; перевірити, що в `dist/index.html` шляхи починаються з `/hw-1/`; `npm run preview` → `http://localhost:4173/hw-1/` відкривається.
+- Commit (без Co-Authored-By) і `git push origin master`.
+- Нагадати користувачу ввімкнути Settings → Pages → Source: GitHub Actions (якщо перший запуск впав на `configure-pages`/`deploy` до ввімкнення — перезапустити через `workflow_dispatch` / Re-run).
+- Стежити за станом run через публічний API `https://api.github.com/repos/antonlazurko/hw-1/actions/runs` (curl, без токена).
+
+##### Verification (браузер)
+Через Claude in Chrome, нова вкладка → `https://antonlazurko.github.io/hw-1/`:
+- каталог показує 24 картки з картинками, «Завантажити ще» підвантажує наступну сторінку, пошук, перемикач теми, модалка деталей працюють;
+- `read_network_requests`: JS/CSS/favicon з `/hw-1/assets/...` зі статусом 200, запити до `pokeapi.co` — 200, без 404;
+- `read_console_messages`: немає помилок 404/CORS; показати користувачу, що в консолі.
+- Результат записати в `NOTES.md` (`### Browser check` у розділі Deployment).
