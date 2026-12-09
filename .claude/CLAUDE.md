@@ -12,8 +12,15 @@ Pokédex catalog page: a grid of Pokémon cards (name + official artwork) loaded
 - `npm run build` — `tsc -b` type-check, then Vite production build
 - `npm run lint` — oxlint (config in `.oxlintrc.json`; not ESLint)
 - `npm run preview` — serve the production build
+- `npm run test` — run all unit tests once (Vitest)
+- `npm run test:watch` — Vitest in watch mode
+- `npm run test:coverage` — tests with v8 coverage; fails if line coverage of `src` (except `main.tsx`) drops below 85%
 
-There is no test runner or test suite.
+## Tests
+
+Vitest + jsdom + Testing Library (`@testing-library/react`, `user-event`, `jest-dom`), configured in the `test` block of `vite.config.ts`. Tests live in `src/__tests__/`, mirroring `src` (`api/`, `hooks/`, `components/`, `App.test.tsx`); `setup.ts` resets mocks, stubbed globals, the `<html>` theme, `localStorage` and the URL after each test, and `helpers.ts` holds fixtures. Test files import `describe/it/expect/vi` from `vitest` explicitly (no globals) and are type-checked by `tsc -b`. Private helpers in `pokeapi.ts` are tested through the exported functions with a stubbed `fetch`, not exported for tests. jsdom is pinned to `^29` because later versions require Node ≥ 22.22.2.
+
+Pre-commit hook (husky, installed on `npm install` by the `prepare` script `.husky/install.mjs`, which skips quietly when husky is absent, e.g. `npm ci --omit=dev`, and lets other husky errors fail the install) runs `lint-staged` with `lint-staged.config.js`: staged `src/**/*.{ts,tsx}` files go to `vitest related --run`, so only the tests that import them run; a staged `vite.config.ts`, `package.json`, `package-lock.json` or `src/__tests__/setup.ts` runs the whole suite; commits without `src` code run no tests. A failing test aborts the commit (`git commit --no-verify` skips the hook). lint-staged is pinned to `^16` because 17 requires Node ≥ 22.22.1.
 
 ## Architecture
 
